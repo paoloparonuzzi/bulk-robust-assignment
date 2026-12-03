@@ -85,32 +85,30 @@ void Problem::linearRelaxation(double timeLimit){
 						modelSub[i].optimize();
 						int nSubSol = modelSub[i].get(GRB_IntAttr_SolCount);
 						if(nSubSol == 0){
-							double maxFlow = modelSub[i].get(GRB_DoubleAttr_ObjVal);
-							if(maxFlow < nVertex - tol){
-								cutAdded = true;
-								for(int u = 0; u < nVertex; u++){
-									for(int w = 0; w < nVertex; w++){
-										GRBConstr c = modelSub[i].getConstrByName(
-												"Act_" + to_string(u) + "_" + to_string(w));
-										double dualRay = c.get(GRB_DoubleAttr_FarkasDual);
-										if(dualRay != 0)
-											expr += dualRay*getZlp(u, w);
-									}
-								}
-
-								double rhs = 0.0;
-								int nCon = modelSub[i].get(GRB_IntAttr_NumConstrs);
-								for(int c = 0; c < nCon; c++){
-									GRBConstr con = modelSub[i].getConstr(c);
-									double dualRay = con.get(GRB_DoubleAttr_FarkasDual);
+							// (2) is infeasible: the Farkas certificate gives a violated cut
+							cutAdded = true;
+							for(int u = 0; u < nVertex; u++){
+								for(int w = 0; w < nVertex; w++){
+									GRBConstr c = modelSub[i].getConstrByName(
+											"Act_" + to_string(u) + "_" + to_string(w));
+									double dualRay = c.get(GRB_DoubleAttr_FarkasDual);
 									if(dualRay != 0)
-										rhs += con.get(GRB_DoubleAttr_RHS)*dualRay;
+										expr += dualRay*getZlp(u, w);
 								}
-
-								lpModel.addConstr(expr >= -rhs, "cut_" + to_string(nAddedCut));
-								expr.clear();
-								nAddedCut++;
 							}
+
+							double rhs = 0.0;
+							int nCon = modelSub[i].get(GRB_IntAttr_NumConstrs);
+							for(int c = 0; c < nCon; c++){
+								GRBConstr con = modelSub[i].getConstr(c);
+								double dualRay = con.get(GRB_DoubleAttr_FarkasDual);
+								if(dualRay != 0)
+									rhs += con.get(GRB_DoubleAttr_RHS)*dualRay;
+							}
+
+							lpModel.addConstr(expr >= -rhs, "cut_" + to_string(nAddedCut));
+							expr.clear();
+							nAddedCut++;
 						}
 						if(cutAdded)
 							break;
@@ -195,15 +193,16 @@ void Problem::linearRelaxation(double timeLimit){
 
 		cout << "gurobiEffTime: " << time << endl;
 
+		// optimal only if the last LP was solved to optimality and no scenario gave a violated cut
 		int optFound = 0;
-		if(cutAdded == false)
+		if(!cutAdded && lpModel.get(GRB_IntAttr_Status) == GRB_OPTIMAL)
 			optFound = 1;
 
 		int nVar = lpModel.get(GRB_IntAttr_NumVars);
 		int nCon = lpModel.get(GRB_IntAttr_NumConstrs);
 		int nSol = lpModel.get(GRB_IntAttr_SolCount);
 		double objVal = 0.0;
-		if(nSol > 0 && !cutAdded){
+		if(nSol > 0 && optFound){
 			objVal = lpModel.get(GRB_DoubleAttr_ObjVal);
 			cout << "Edge activated: " << endl;
 			for(int u = 0; u < nVertex; u++)
