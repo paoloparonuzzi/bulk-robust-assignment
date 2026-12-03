@@ -13,14 +13,18 @@ int main(int argc, char**argv){
 	int lp;
 	int nEdgeScenario;
     char*fileOutput;
+	// R3.5, optional 7th argument: 1 = one cut for every violated scenario, 0 (default) = one cut per separation
+	int multiCut = 0;
 
-    if(argc == 7){
+    if(argc == 7 || argc == 8){
         fileName = argv[1];
         timeLimit = atof(argv[2]);
         algorithm = atoi(argv[3]);
 	    lp = atoi(argv[4]);
 	    nEdgeScenario = atoi(argv[5]);
 	    fileOutput = argv[6];
+	    if(argc == 8)
+		    multiCut = atoi(argv[7]);
     }
     else{
         cout << "Wrong number of parameter" << endl;
@@ -34,6 +38,7 @@ int main(int argc, char**argv){
 
     Instance instance(fileName);
     Problem problem(instance, algorithm, nEdgeScenario);
+	problem.multiCut = (multiCut != 0);
 
 	if(nEdgeScenario > problem.nVertex){
 		cout << "Maybe, too many edge per scenario" << endl;
@@ -61,16 +66,18 @@ int main(int argc, char**argv){
         problem.runCompactModel(timeLimit, lp);
     }
     if(algorithm >= 2){
+		// with multiCut the name gets the suffix "-mc" (e.g. B-flow*-mc): the columns do not change
+		const string mc = problem.multiCut ? "-mc" : "";
 		if(algorithm == 2)
-			problem.outputLine += "B-LP\t" + to_string(lp)+"\t";
+			problem.outputLine += "B-LP" + mc + "\t" + to_string(lp)+"\t";
 	    if(algorithm == 3)
-		    problem.outputLine += "B-flow*\t" + to_string(lp)+"\t";
+		    problem.outputLine += "B-flow*" + mc + "\t" + to_string(lp)+"\t";
     	if(algorithm == 4)
-    		problem.outputLine += "B-flow\t" + to_string(lp)+"\t";
+    		problem.outputLine += "B-flow" + mc + "\t" + to_string(lp)+"\t";
 		if(algorithm == 5)
-			problem.outputLine += "B-LP-MW\t" + to_string(lp)+"\t";
+			problem.outputLine += "B-LP-MW" + mc + "\t" + to_string(lp)+"\t";
 		if(algorithm == 6)
-			problem.outputLine += "B-LP-opt\t" + to_string(lp)+"\t";
+			problem.outputLine += "B-LP-opt" + mc + "\t" + to_string(lp)+"\t";
 	    if(lp)
 		    problem.linearRelaxation(timeLimit);
 	    else

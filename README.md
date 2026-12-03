@@ -88,7 +88,7 @@ bulkRobustMatch
 The executable expects the following command-line arguments:
 
 ```bash
-./bulkRobustMatch <instance_file> <time_limit> <algorithm> <lp> <edges_per_scenario> <output_file>
+./bulkRobustMatch <instance_file> <time_limit> <algorithm> <lp> <edges_per_scenario> <output_file> [multi_cut]
 ```
 
 ### Arguments
@@ -101,6 +101,7 @@ The executable expects the following command-line arguments:
 | `lp` | Solve the LP relaxation (`1`) or the full MIP (`0`) |
 | `edges_per_scenario` | Number of edges in each uncertainty scenario |
 | `output_file` | Path to the file where results will be written |
+| `multi_cut` | Optional. `0` (default): one feasibility cut per separation, for the first violated scenario found. `1`: one cut for every violated scenario; the algorithm name in the output gets the suffix `-mc` |
 
 ### Example
 

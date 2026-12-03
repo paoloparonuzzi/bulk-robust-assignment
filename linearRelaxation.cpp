@@ -110,7 +110,7 @@ void Problem::linearRelaxation(double timeLimit){
 							expr.clear();
 							nAddedCut++;
 						}
-						if(cutAdded)
+						if(cutAdded && !multiCut)
 							break;
 					}
 				}
@@ -118,8 +118,8 @@ void Problem::linearRelaxation(double timeLimit){
 				if(algorithm == 5 || algorithm == 6){
 					for(int j = 0; j < nScenario; j++){
 						int i = shuffleScenario[j];
-						cutAdded = separateDual(i, zValLp, algorithm == 5);
-						if(cutAdded){
+						if(separateDual(i, zValLp, algorithm == 5)){
+							cutAdded = true;
 							for(int u = 0; u < nVertex; u++)
 								for(int w = 0; w < nVertex; w++)
 									if(lamCut[u][w] > 1e-9)
@@ -127,7 +127,8 @@ void Problem::linearRelaxation(double timeLimit){
 							lpModel.addConstr(expr >= nVertex - sumPiCut, "cut_" + to_string(nAddedCut));
 							expr.clear();
 							nAddedCut++;
-							break;
+							if(!multiCut)
+								break;
 						}
 					}
 				}
@@ -137,8 +138,8 @@ void Problem::linearRelaxation(double timeLimit){
 
 						int i = shuffleScenario[j];
 						double maxFlow = myGoldberg(i, zValLp);
-						cutAdded = (maxFlow < nVertex - tol);
-						if(cutAdded){
+						if(maxFlow < nVertex - tol){
+							cutAdded = true;
 							char bestC = 's';
 							int nVar_cut_s = 0;
 							int nVar_cut_t = 0;
@@ -181,7 +182,7 @@ void Problem::linearRelaxation(double timeLimit){
 							expr.clear();
 							nAddedCut++;
 						}
-						if(cutAdded)
+						if(cutAdded && !multiCut)
 							break;
 					}
 				}
