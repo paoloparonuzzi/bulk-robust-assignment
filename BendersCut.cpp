@@ -36,6 +36,9 @@ void BendersCut::callback(){
 				// using Gurobi solving the LP
 				if(problem->algorithm == 2)
 					cutFound = problem->buildFeasibilityCut(i, zVal);
+				// using Gurobi solving the dual (4): B-LP-MW and B-LP-opt
+				else if(problem->algorithm == 5 || problem->algorithm == 6)
+					cutFound = problem->buildFeasCutDual(i, zVal);
 				// using Lemon solving max flow
 				else
 					cutFound = problem->buildFeasCutPoly(i, zVal);
@@ -65,6 +68,9 @@ void BendersCut::callback(){
 				if(problem->algorithm == 2)
 					// using Gurobi solving the LP
 					cutFound = problem->buildFeasibilityCut(i, zVal);
+				else if(problem->algorithm == 5 || problem->algorithm == 6)
+					// using Gurobi solving the dual (4): B-LP-MW and B-LP-opt
+					cutFound = problem->buildFeasCutDual(i, zVal);
 				else
 					// using Lemon solving max flow
 					cutFound = problem->buildFeasCutPoly(i, zVal);

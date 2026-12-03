@@ -30,6 +30,7 @@ add_executable(bulkRobustMatch
         masterModel.cpp
         BendersCut.cpp
         SubProblem.cpp
+        dualSubProblem.cpp
         matchingAlgorithm.cpp
         linearRelaxation.cpp
 )

@@ -15,6 +15,8 @@ void Problem::runBenders(double timeLimit){
 		    buildSubProblem(i);
 	    }
     }
+	if(algorithm == 5 || algorithm == 6)
+		buildDualSubProblems();
 
     try{
         for(int u = 0; u < nVertex; u++)
@@ -96,6 +98,8 @@ void Problem::runBenders(double timeLimit){
         cout << "LB: " << LB << endl;
         cout << "gap: " << gap << endl;
 		cout << "Status: " << masterModel.get(GRB_IntAttr_Status) << endl;
+		if(algorithm == 5)
+			cout << "MW fallbacks: " << nFallbackMW << endl;
 
 	    /*if(nSol > 0){
 		    for(int u = 0; u < nVertex; u++){

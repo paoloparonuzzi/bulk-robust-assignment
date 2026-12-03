@@ -16,6 +16,8 @@ void Problem::linearRelaxation(double timeLimit){
 				buildSubProblem(i);
 			}
 		}
+		if(algorithm == 5 || algorithm == 6)
+			buildDualSubProblems();
 
 		for(int u = 0; u < nVertex; u++)
 			for(int w = 0; w < nVertex; w++)
@@ -115,7 +117,24 @@ void Problem::linearRelaxation(double timeLimit){
 					}
 				}
 
-				if(algorithm >= 3){
+				if(algorithm == 5 || algorithm == 6){
+					for(int j = 0; j < nScenario; j++){
+						int i = shuffleScenario[j];
+						cutAdded = separateDual(i, zValLp, algorithm == 5);
+						if(cutAdded){
+							for(int u = 0; u < nVertex; u++)
+								for(int w = 0; w < nVertex; w++)
+									if(lamCut[u][w] > 1e-9)
+										expr += lamCut[u][w] * getZlp(u, w);
+							lpModel.addConstr(expr >= nVertex - sumPiCut, "cut_" + to_string(nAddedCut));
+							expr.clear();
+							nAddedCut++;
+							break;
+						}
+					}
+				}
+
+				if(algorithm == 3 || algorithm == 4){
 					for(int j = 0; j < nScenario; j++){
 
 						int i = shuffleScenario[j];
@@ -197,6 +216,8 @@ void Problem::linearRelaxation(double timeLimit){
 		cout << "nVar: " << nVar << endl;
 		cout << "nCon: " << nCon << endl;
 		cout << "objVal: " << objVal << endl;
+		if(algorithm == 5)
+			cout << "MW fallbacks: " << nFallbackMW << endl;
 		outputLine += to_string(nVar) + "\t" + to_string(nCon) + "\t" + to_string(optFound) + "\t" + to_string(time)
 		              + "\t-\t" + to_string(objVal) + "\t-\t-\t" + to_string(nAddedCut) + "\t" +
 		              to_string(callbackTime);

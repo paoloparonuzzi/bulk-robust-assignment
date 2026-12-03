@@ -16,6 +16,9 @@ Problem::Problem(Instance& instance, int v_algorithm, int v_nMaxEdgeScenario) : 
 	nEdgeScenario = v_nMaxEdgeScenario;
 	callbackTime = 0;
 	tol = 0.001;
+	sumPiCut = 0.0;
+	corePoint = 0.5;
+	nFallbackMW = 0;
 	cost.resize(nVertex);
 	for (int u = 0; u < nVertex; u++) {
 		cost[u].resize(nVertex);

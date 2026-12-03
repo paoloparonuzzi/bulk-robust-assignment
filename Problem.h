@@ -78,6 +78,21 @@ struct Problem{
 	std::map<std::pair<int,int>, int> pairIndexMap;
 	bool buildFeasCutPoly(int i, std::vector<std::vector<double>>&zVal);
 
+	// dual subproblem (4): B-LP-MW (algorithm 5) and B-LP-opt (algorithm 6)
+	std::vector<GRBModel> dualSub;
+	std::vector<std::vector<GRBVar>> dPiU;                   // [i][u]
+	std::vector<std::vector<GRBVar>> dPiW;                   // [i][w]
+	std::vector<std::vector<std::vector<GRBVar>>> dLam;      // [i][u][w], only for (u,w) in E^i
+	std::vector<std::vector<std::vector<char>>> inE;         // inE[i][u][w] = 1 if (u,w) in E^i
+	std::vector<std::vector<double>> lamCut;                 // last cut: sum lamCut_uw z_uw >= N - sumPiCut
+	double sumPiCut;
+	double corePoint;                                        // core point of Magnanti-Wong, the same on every edge
+	int nFallbackMW;                                         // separations where step 2 of B-LP-MW failed
+	void buildDualSubProblems();
+	void buildDualSubProblem(int i);
+	bool separateDual(int i, const std::vector<std::vector<double>>& zVal, bool mw);
+	bool buildFeasCutDual(int i, std::vector<std::vector<double>>& zVal);
+
 	// functions to build and solve linear relaxations
 	void linearRelaxation(double timeLimit);
 	GRBModel lpModel = GRBModel(env);

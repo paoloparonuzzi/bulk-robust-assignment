@@ -67,6 +67,10 @@ int main(int argc, char**argv){
 		    problem.outputLine += "B-flow*\t" + to_string(lp)+"\t";
     	if(algorithm == 4)
     		problem.outputLine += "B-flow\t" + to_string(lp)+"\t";
+		if(algorithm == 5)
+			problem.outputLine += "B-LP-MW\t" + to_string(lp)+"\t";
+		if(algorithm == 6)
+			problem.outputLine += "B-LP-opt\t" + to_string(lp)+"\t";
 	    if(lp)
 		    problem.linearRelaxation(timeLimit);
 	    else

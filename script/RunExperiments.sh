@@ -23,7 +23,7 @@ echo "Running LP experiments..."
 nVertex=20
 while [ "$nVertex" -lt 81 ]
 do
-    for alg in 0 2 3 4
+    for alg in 0 2 3 4 5 6
     do
         for seed in {0..9}
         do
